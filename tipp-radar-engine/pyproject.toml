@@ -1,0 +1,10 @@
+[project]
+name = "tippradar"
+version = "0.1.0"
+description = "Rechenkern des Tipp-Radars: Quoten ohne Marge, Dixon-Coles, Live-Restspiel, Kelly, Auswertung"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
