@@ -47,3 +47,12 @@ python -m pytest -q
 | 1-€-Challenge ab 22.11. | 1,1626 €, Tief 0,9523 €, 10 von 18 | identisch, jeder Einsatz gleich |
 
 Einziger bewusster Unterschied: Die Engine rundet Einsätze robust auf Cent (0,6 × 2 − 1 ergibt im Rechner 0,19999…).
+
+## Historischer Backtest
+
+```bash
+git clone --depth 1 https://github.com/xgabora/Club-Football-Match-Data-2000-2025 /tmp/xg
+echo '{"path":"/tmp/xg/data/Matches.csv","since":"2005-07-01","elo_split":"2018-07-01"}' | python -m tippradar history
+```
+Optional: `divisions` (z. B. `["E0","D1","BRA"]`), `until`, `haupt_ranges`, `value_edges`, `odds_min`, `odds_max`.
+Ergebnisse vom 03.12.2026: `docs/backtest-2026-12-03.md`.

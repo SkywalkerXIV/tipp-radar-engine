@@ -2,12 +2,12 @@
 
     echo '{"odds":{"h":1.8,"d":3.7,"a":4.6}}' | python -m tippradar match
 
-Befehle: match, live, kelly, summary, challenge, backtest
+Befehle: match, live, kelly, summary, challenge, backtest, history
 """
 import json
 import sys
 
-from . import backtest, evaluate, goals, live, odds, staking
+from . import backtest, evaluate, goals, history, live, odds, staking
 
 DEFAULT_VARIANTS = {
     "alle Spiele": {},
@@ -93,8 +93,28 @@ def cmd_backtest(a):
     }
 
 
+HAUPT_RANGES = [(58, 101), (58, 66), (62, 101), (66, 75), (75, 101), (66, 101)]
+VALUE_EDGES = [0.0, 0.02, 0.04, 0.06, 0.08]
+
+
+def cmd_history(a):
+    ms = history.load_matches(a["path"], a.get("since"), a.get("until"), a.get("divisions"))
+    out = {"n_matches": len(ms), "from": ms[0]["date"] if ms else None, "to": ms[-1]["date"] if ms else None,
+           "bands": history.band_calibration(ms),
+           "haupt": [{"lo": lo, "hi": hi, **history.haupt_rule(ms, lo, hi)} for lo, hi in a.get("haupt_ranges", HAUPT_RANGES)],
+           "value": []}
+    for e in a.get("value_edges", VALUE_EDGES):
+        v = history.value_rule(ms, e, a.get("odds_min", 1.4), a.get("odds_max", 4.0))
+        v.pop("bets")
+        out["value"].append({"min_edge": e, **v})
+    if a.get("elo_split"):
+        out["elo"] = {str(w): r for w, r in history.elo_model_eval(ms, a["elo_split"]).items()}
+    return out
+
+
 COMMANDS = {"match": cmd_match, "live": cmd_live, "kelly": cmd_kelly,
-            "summary": cmd_summary, "challenge": cmd_challenge, "backtest": cmd_backtest}
+            "summary": cmd_summary, "challenge": cmd_challenge, "backtest": cmd_backtest,
+            "history": cmd_history}
 
 
 def main(argv=None):
