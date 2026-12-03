@@ -50,3 +50,29 @@ def test_cli_challenge_from_ledger_tips():
              "kickoff": "2026-11-26T20:00:00Z", "market": "Heim Sieg", "sport": "Fußball", "result": "win"}]
     out = run("challenge", {"tips": tips, "start_at": "2026-11-26T00:00:00Z"})
     assert out["n"] == 1 and out["bank"] == pytest.approx(1.05)
+
+
+def test_cli_odds_compares_bookmakers_for_one_market():
+    books = {"Pinnacle": {"h": 2.05, "d": 3.55, "a": 3.90}, "Tipico": {"h": 2.00, "d": 3.40, "a": 3.70},
+             "bet365": {"h": 2.10, "d": 3.40, "a": 3.60}, "Unibet": {"h": 2.00, "d": 3.60, "a": 3.75}}
+    out = run("odds", {"books": books})
+    assert out["fair_src"] == "Pinnacle" and out["best"]["h"]["book"] == "bet365"
+    assert out["user"]["book"] == "Tipico" and out["enough"] is True
+
+
+def test_cli_odds_handles_several_markets_at_once():
+    out = run("odds", {"markets": {"1X2": {"Pinnacle": {"h": 2.0, "d": 3.6, "a": 4.0}},
+                                   "Über/Unter 2,5": {"Pinnacle": {"over": 1.95, "under": 1.95}, "Tipico": {"over": 2.05, "under": 1.80}}},
+                       "min_edge": 0.0})
+    ou = out["markets"]["Über/Unter 2,5"]
+    assert ou["value"][0]["outcome"] == "over" and ou["value"][0]["user_edge"] == pytest.approx(0.025)
+
+
+def test_cli_review_reads_ledger_files_and_reports_week(tmp_path):
+    f = tmp_path / "2026-12-01.json"
+    tips = [{"id": "a|x", "mid": "a", "market": "x", "p": 65, "pm": 60, "pmClose": 57, "odd": 1.8, "result": "loss",
+             "kind": "value", "kickoff": "2026-12-01T19:00:00Z", "sport": "Fußball", "league": "Serie A", "cat": "Sieg/Remis"}]
+    f.write_text(json.dumps({"data": {"date": "2026-12-01", "tips": tips}}))
+    out = run("review", {"paths": [str(f)], "since": "2026-11-30", "until": "2026-12-07", "best_ids": ["a|x"]})
+    assert out["week"]["haupt"]["n"] == 1 and out["misses"][0]["type"] == "markt"
+    assert out["checks"]["ohne_schlussquote"]["n"] == 0

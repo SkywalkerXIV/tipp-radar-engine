@@ -14,6 +14,9 @@ liefert die Engine dieselben Werte wie die App.
 | `staking.py` | Kelly-Einsatz und die 1-€-Challenge (Bruchteil-Kelly mit Sicherheitsnetz, wie in der App) |
 | `evaluate.py` | Log-Loss, Brier, Wilson-Bereich, Kalibrierung, Bilanz in Spuren (Haupt-, Wett-, alle Tipps) |
 | `backtest.py` | Protokoll laden, Regel-Varianten vergleichen (Champion gegen Herausforderer), Fehleranalyse je Liga/Sportart/Markt |
+| `history.py` | Historischer Backtest über viele Saisons (Kalibrierung, Haupt- und Wett-Regel, Elo gegen Markt) |
+| `books.py` | Quotenvergleich: faire Chance (Pinnacle/Betfair oder Median), Bestpreis je Ausgang, Tipico-Preis und -Vorteil |
+| `review.py` | Wochen-Reflexion: Woche gegen Gesamtbilanz, hilft die eigene Rechnung, bestes w, Schlussquote, Fehlschläge, Prozess-Prüfung |
 
 Keine Abhängigkeiten außer der Python-Standardbibliothek (Tests brauchen `pytest`).
 
@@ -30,6 +33,9 @@ echo '{"p":0.55,"odd":2.0}' | python -m tippradar kelly
 echo '{"tips":[...],"best_ids":[...]}' | python -m tippradar summary
 echo '{"tips":[...],"start_at":"2026-11-27T12:00:00Z","now":1796250000000}' | python -m tippradar challenge
 echo '{"paths":["ledger/2026-11-26.json", "..."]}' | python -m tippradar backtest
+echo '{"books":{"Pinnacle":{"h":2.05,"d":3.55,"a":3.9},"Tipico":{"h":2.0,"d":3.4,"a":3.7},"bet365":{"h":2.1,"d":3.4,"a":3.6},"Unibet":{"h":2.0,"d":3.6,"a":3.75}}}' \
+  | python -m tippradar odds
+echo '{"paths":["ledger/…"],"since":"2026-11-30","until":"2026-12-07","best_ids":[...]}' | python -m tippradar review
 ```
 
 ## Tests
@@ -56,3 +62,13 @@ echo '{"path":"/tmp/xg/data/Matches.csv","since":"2005-07-01","elo_split":"2018-
 ```
 Optional: `divisions` (z. B. `["E0","D1","BRA"]`), `until`, `haupt_ranges`, `value_edges`, `odds_min`, `odds_max`.
 Ergebnisse vom 03.12.2026: `docs/backtest-2026-12-03.md`.
+
+## Quotenvergleich und Wochen-Reflexion
+
+- `odds`: ein Markt (`books`) oder mehrere (`markets`), je Anbieter die Quoten der Ausgänge. Ergebnis: `fair` (0–1) mit Quelle,
+  `best` (Quote und Anbieter je Ausgang), `edge_best`, `user` (Tipico-Preis und Vorteil), `value` (Ausgänge mit Vorteil ≥ `min_edge`),
+  `enough` (mindestens 4 Anbieter) und `margins`.
+- `review`: Woche (`since` bis ausschließlich `until`) gegen Gesamtbilanz. `skill` vergleicht den Log-Loss von Bot und Markt,
+  `w_fit` sucht die beste Stärke der eigenen Abweichung (Vorschlag erst ab 100 Spielen und z ≥ 2), `clv` die Schlussquote,
+  `misses` die bittersten Fehlschläge mit erstem Ursachen-Hinweis, `prices` die Rendite zum Tipp-Preis und zu Tipico,
+  `checks` Regel- und Protokoll-Lücken. Standardfehler sind je Spiel gebündelt.
