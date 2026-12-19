@@ -2,12 +2,12 @@
 
     echo '{"odds":{"h":1.8,"d":3.7,"a":4.6}}' | python -m tippradar match
 
-Befehle: match, live, kelly, summary, challenge, backtest, history
+Befehle: match, live, kelly, summary, challenge, backtest, history, odds, review
 """
 import json
 import sys
 
-from . import backtest, evaluate, goals, history, live, odds, staking
+from . import backtest, books, evaluate, goals, history, live, odds, review, staking
 
 DEFAULT_VARIANTS = {
     "alle Spiele": {},
@@ -112,9 +112,23 @@ def cmd_history(a):
     return out
 
 
+def cmd_odds(a):
+    kw = {k: a[k] for k in ("user_book", "ref", "min_books", "min_edge") if k in a}
+    if "markets" in a:
+        return {"markets": {name: books.compare_books(bk, **kw) for name, bk in a["markets"].items()}}
+    return books.compare_books(a["books"], **kw)
+
+
+def cmd_review(a):
+    tips = a.get("tips") or backtest.load_ledger(a["paths"])
+    return review.weekly_review(tips, a["since"], a.get("until"), a.get("best_ids"), a.get("w", 0.25), a.get("now"),
+                                a.get("odds_min", 1.4), a.get("odds_max", 4.0))
+
+
 COMMANDS = {"match": cmd_match, "live": cmd_live, "kelly": cmd_kelly,
             "summary": cmd_summary, "challenge": cmd_challenge, "backtest": cmd_backtest,
-            "history": cmd_history}
+            "history": cmd_history, "odds": cmd_odds,
+            "review": cmd_review}
 
 
 def main(argv=None):

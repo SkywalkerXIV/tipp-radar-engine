@@ -4,9 +4,9 @@ Rechenkern des Sportwetten-Analyse-Artefakts „Tipp-Radar“ (https://claude.ai
 Der Nutzer schreibt Deutsch, ist meist mobil und will kurze, ehrliche Antworten.
 
 ## Wer den Code benutzt
-- Die vier geplanten Bots (Tagesanalyse, Radar, Live-Check, Anfrage) klonen dieses Repo bei jedem Lauf
+- Die geplanten Bots (Tagesanalyse, Radar, Live-Check, Anfrage, Quoten-Scout, Wochen-Reflexion) klonen dieses Repo bei jedem Lauf
   (`git clone --depth 1 …` und `cd` in den Ordner mit `pyproject.toml`) und rufen die Kommandozeile auf:
-  `python3 -m tippradar match|live|kelly|summary|challenge|backtest` (JSON auf stdin, JSON auf stdout).
+  `python3 -m tippradar match|live|kelly|summary|challenge|backtest|history|odds|review` (JSON auf stdin, JSON auf stdout).
 - Diese Schnittstelle ist ein Vertrag: Befehle, Eingabe- und Ausgabefelder nicht umbenennen oder entfernen.
   Neue Felder hinzufügen ist erlaubt.
 - `main` ist sofort live für die Bots. Änderungen nur mit grünen Tests auf `main`.
